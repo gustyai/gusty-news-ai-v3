@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gusty News AI</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#eef4ff;color:#13213a}
+.wrap{max-width:900px;margin:auto;padding:18px}
+header{background:linear-gradient(135deg,#063b91,#0b57d0);color:white;padding:24px;border-radius:22px;margin-bottom:16px}
+h1{margin:0;font-size:42px} .tag{margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:white;padding:18px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+label{display:block;margin:12px 0 6px;font-weight:bold}
+input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd5e3;border-radius:12px;font:inherit}
+textarea{min-height:120px}
+button{margin-top:14px;padding:12px 16px;border:0;border-radius:999px;font-weight:bold}
+.primary{background:#0b57d0;color:white}.secondary{background:#e7efff;color:#063b91;margin-left:8px}
+.result{white-space:pre-wrap;background:#f8fbff;border:1px dashed #b6c3d8;border-radius:14px;padding:15px;min-height:260px;line-height:1.55}
+.status{font-size:13px;margin-top:10px;color:#667085}
+footer{text-align:center;font-size:12px;color:#667085;padding:22px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Gusty News AI™</h1><div class="tag">Crea publicaciones desde tu teléfono.</div></header>
+<div class="grid">
+<div class="card">
+<h2>Datos de la noticia</h2>
+<label>Tema</label>
+<input id="topic" placeholder="Ej.: Japón presenta nueva tecnología contra el calor">
+<label>Datos principales</label>
+<textarea id="facts" placeholder="Lugar, fecha, cifras y contexto"></textarea>
+<label>Edición</label>
+<select id="section">
+<option>Japón</option><option>IA y tecnología</option><option>Negocios y startups</option>
+<option>China y Asia</option><option>Perú</option><option>Mercado laboral</option>
+<option>Marketing viral</option><option>Deportes</option><option>Medio ambiente</option>
+</select>
+<label>Formato</label>
+<select id="platform">
+<option value="telegram">Telegram / Facebook</option>
+<option value="linkedin">LinkedIn</option>
+<option value="x">X / Twitter</option>
+<option value="video">Guion corto para video</option>
+</select>
+<button class="primary" onclick="generatePost()">Generar publicación</button>
+<button class="secondary" onclick="clearAll()">Limpiar</button>
+</div>
+<div class="card">
+<h2>Resultado</h2>
+<div id="result" class="result">Tu publicación aparecerá aquí.</div>
+<button class="primary" onclick="copyText()">Copiar texto</button>
+<div id="status" class="status">Funciona sin servidor ni API externa.</div>
+</div>
+</div>
+<footer>Gusty News AI™ · V3 · Preparado para Vercel</footer>
+</div>
+<script>
+function q(id){return document.getElementById(id)}
+function question(s){
+ const m={"Japón":"¿Crees que esta medida podría aplicarse en otros países?","IA y tecnología":"¿Estamos ante una mejora real o solo otra promesa tecnológica?","Negocios y startups":"¿Ves una oportunidad de negocio o una moda pasajera?","China y Asia":"¿Qué impacto podría tener fuera de Asia?","Perú":"¿Qué debería hacerse para aprovechar mejor esta oportunidad?","Mercado laboral":"¿Cómo cambiará esto la forma de trabajar?","Marketing viral":"¿Tu marca aprovecharía este momento o lo dejaría pasar?","Deportes":"¿Decisión acertada o polémica innecesaria?","Medio ambiente":"¿Hasta dónde debería llegar la protección ambiental?"};
+ return m[s]||"¿Qué opinas?";
+}
+function tags(s){
+ const m={"Japón":"#Japón #Innovación #Actualidad","IA y tecnología":"#InteligenciaArtificial #Tecnología #Innovación","Negocios y startups":"#Negocios #Startups #Innovación","China y Asia":"#China #Asia #Economía","Perú":"#Perú #Actualidad #Desarrollo","Mercado laboral":"#Empleo #MercadoLaboral #Trabajo","Marketing viral":"#Marketing #ContenidoViral #Marcas","Deportes":"#Deportes #Actualidad #Polémica","Medio ambiente":"#MedioAmbiente #Sostenibilidad #Actualidad"};
+ return m[s]||"#Actualidad #Noticias";
+}
+function generatePost(){
+ const topic=q("topic").value.trim(), facts=q("facts").value.trim(), section=q("section").value, platform=q("platform").value;
+ if(!topic&&!facts){q("status").textContent="Escribe un tema o algunos datos.";return}
+ const title="📰 "+(topic||"Una noticia que merece atención");
+ const body=facts||"Añade aquí los hechos principales y el contexto de la noticia.";
+ let out="";
+ if(platform==="x") out=`${title}\n\n${body.slice(0,180)}${body.length>180?"…":""}\n\n${question(section)}\n\n— Gusty™`;
+ else if(platform==="linkedin") out=`${title}\n\n${body}\n\nMás allá del titular, lo importante será observar su impacto real.\n\n${question(section)}\n\n— Gusty™\n\n${tags(section)}`;
+ else if(platform==="video") out=`GANCHO:\n${title}\n\nVOZ EN OFF:\n${body}\n\nCIERRE:\n${question(section)}\n\nFirma visual: Gusty™`;
+ else out=`🗞️ GUSTY NEWS™\nEdición: ${section}\n\n${title}\n\n${body}\n\n${question(section)}\n\n— Gusty™\n\n${tags(section)}`;
+ q("result").textContent=out;q("status").textContent="Publicación generada correctamente.";
+}
+function clearAll(){q("topic").value="";q("facts").value="";q("result").textContent="Tu publicación aparecerá aquí.";q("status").textContent="Campos limpiados."}
+async function copyText(){try{await navigator.clipboard.writeText(q("result").textContent);q("status").textContent="Texto copiado."}catch(e){q("status").textContent="Mantén pulsado el texto para copiarlo."}}
+</script>
+</body>
+</html>
